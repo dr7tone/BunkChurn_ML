@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23196b4c'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='25' fill='white'%3Ef%3C/text%3E%3C/svg%3E">
+  <title>Прогноз оттока — FinSight</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18251f;
+      --muted: #738078;
+      --line: #e4e9e4;
+      --green: #196b4c;
+      --green-dark: #15583f;
+      --green-soft: #eaf4ed;
+      --paper: #fff;
+      --canvas: #f5f7f4;
+      --red: #b44e45;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; color: var(--ink); background: var(--canvas); }
+    button, input, select { font: inherit; }
+    .topbar {
+      height: 68px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 max(24px, calc((100vw - 1120px) / 2)); background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 720; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px;
+      color: white; background: var(--green); font-size: 19px; font-weight: 600;
+    }
+    .service-state { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .service-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #55a77c; }
+    main { width: min(100% - 40px, 1000px); margin: 52px auto 72px; }
+    .intro { margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 12px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); font-weight: 680; letter-spacing: -.055em; line-height: 1.12; }
+    .intro-copy { max-width: 590px; margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 20px; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 8px 28px rgb(31 54 40 / 3%); }
+    .form-card { padding: 26px; }
+    .section-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 23px; }
+    .step {
+      width: 29px; height: 29px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 9px; color: var(--green); background: var(--green-soft); font-size: 12px; font-weight: 750;
+    }
+    h2 { margin: 0; font-size: 15px; font-weight: 680; letter-spacing: -.015em; }
+    .section-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+    label { display: block; margin-bottom: 7px; color: #46534b; font-size: 12px; font-weight: 620; }
+    input, select {
+      width: 100%; height: 43px; padding: 0 12px; border: 1px solid #dce3dd; border-radius: 8px;
+      outline: none; color: var(--ink); background: white; font-size: 13px; transition: border-color .15s, box-shadow .15s;
+    }
+    input:hover, select:hover { border-color: #b7c8bc; }
+    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgb(25 107 76 / 10%); }
+    .hint { display: block; margin-top: 5px; color: #89938d; font-size: 10px; }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .privacy-note { max-width: 245px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .submit {
+      min-height: 43px; padding: 0 17px; border: 0; border-radius: 8px; color: white;
+      background: var(--green); cursor: pointer; font-size: 12px; font-weight: 680; transition: background .15s, transform .15s;
+    }
+    .submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .submit:disabled { cursor: wait; opacity: .72; transform: none; }
+    .side { display: grid; gap: 14px; }
+    .result-card { min-height: 224px; padding: 22px; }
+    .result-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 23px; }
+    .result-label { color: var(--muted); font-size: 12px; font-weight: 620; }
+    .result-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--green-soft); color: var(--green); }
+    .placeholder { display: grid; min-height: 134px; align-content: center; justify-items: center; text-align: center; }
+    .placeholder-symbol { margin-bottom: 10px; color: #b6c2ba; font-size: 24px; }
+    .placeholder p { max-width: 200px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .result-content { display: none; }
+    .probability { display: flex; align-items: baseline; gap: 2px; margin-bottom: 14px; color: var(--green); font-size: 43px; font-weight: 690; letter-spacing: -.06em; }
+    .probability span { font-size: 22px; letter-spacing: -.02em; }
+    .meter { height: 7px; overflow: hidden; border-radius: 99px; background: #edf0ed; }
+    .meter-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .5s ease; }
+    .result-status { margin: 15px 0 0; color: var(--ink); font-size: 13px; font-weight: 680; }
+    .result-detail { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .result-card.high .result-icon { color: var(--red); background: #fbefed; }
+    .result-card.high .probability, .result-card.high .meter-fill { color: var(--red); background-color: var(--red); }
+    .result-card.high .probability { background: transparent; }
+    .error { display: none; margin: 13px 0 0; padding: 10px 12px; border-radius: 8px; color: #963c35; background: #fbefed; font-size: 12px; line-height: 1.5; }
+    .note-card { padding: 17px 18px; }
+    .note-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 680; }
+    .note-heading span { color: #bf8e42; }
+    .note-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    footer { margin-top: 24px; color: #929c95; font-size: 10px; line-height: 1.6; }
+
+    @media (max-width: 760px) {
+      main { width: min(100% - 32px, 560px); margin-top: 35px; }
+      .workspace { grid-template-columns: 1fr; }
+      .side { grid-row: 1; }
+      .result-card { min-height: 0; }
+      .placeholder { min-height: 88px; }
+      .form-card { padding: 21px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { height: 60px; padding: 0 16px; }
+      .service-state { font-size: 11px; }
+      .fields { grid-template-columns: 1fr; gap: 14px; }
+      .form-footer { align-items: stretch; flex-direction: column; }
+      .privacy-note { max-width: none; }
+      .submit { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">f</span> FinSight</div>
+    <div class="service-state">Модель прогноза оттока</div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Аналитика клиентов</p>
+      <h1 id="page-title">Клиент уйдёт из банка?</h1>
+      <p class="intro-copy">Заполните данные клиента — модель оценит вероятность оттока и покажет результат прогноза.</p>
+    </section>
+
+    <div class="workspace">
+      <form class="card form-card" id="prediction-form">
+        <div class="section-heading">
+          <span class="step" aria-hidden="true">01</span>
+          <div>
+            <h2>Данные клиента</h2>
+            <p class="section-subtitle">Укажите значения для всех параметров</p>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div>
+            <label for="CreditScore">Кредитный рейтинг</label>
+            <input id="CreditScore" name="CreditScore" type="number" min="350" max="850" step="1" value="650" required>
+            <span class="hint">От 350 до 850 баллов</span>
+          </div>
+          <div>
+            <label for="Geography">Страна</label>
+            <select id="Geography" name="Geography" required>
+              <option value="France">Франция</option>
+              <option value="Germany">Германия</option>
+              <option value="Spain">Испания</option>
+            </select>
+          </div>
+          <div>
+            <label for="Gender">Пол</label>
+            <select id="Gender" name="Gender" required>
+              <option value="Female">Женский</option>
+              <option value="Male">Мужской</option>
+            </select>
+          </div>
+          <div>
+            <label for="Age">Возраст</label>
+            <input id="Age" name="Age" type="number" min="18" max="92" step="1" value="38" required>
+            <span class="hint">От 18 до 92 лет</span>
+          </div>
+          <div>
+            <label for="Tenure">Стаж в банке</label>
+            <input id="Tenure" name="Tenure" type="number" min="0" max="10" step="1" value="5" required>
+            <span class="hint">Количество лет: от 0 до 10</span>
+          </div>
+          <div>
+            <label for="Balance">Баланс на счетах</label>
+            <input id="Balance" name="Balance" type="number" min="0" max="250898.09" step="0.01" value="75000" required>
+            <span class="hint">В условных единицах</span>
+          </div>
+          <div>
+            <label for="NumOfProducts">Продукты банка</label>
+            <input id="NumOfProducts" name="NumOfProducts" type="number" min="1" max="4" step="1" value="2" required>
+            <span class="hint">Количество: от 1 до 4</span>
+          </div>
+          <div>
+            <label for="HasCrCard">Есть кредитная карта</label>
+            <select id="HasCrCard" name="HasCrCard" required>
+              <option value="1">Да</option>
+              <option value="0">Нет</option>
+            </select>
+          </div>
+          <div>
+            <label for="IsActiveMember">Активный клиент</label>
+            <select id="IsActiveMember" name="IsActiveMember" required>
+              <option value="1">Да</option>
+              <option value="0">Нет</option>
+            </select>
+          </div>
+          <div>
+            <label for="EstimatedSalary">Предполагаемая зарплата</label>
+            <input id="EstimatedSalary" name="EstimatedSalary" type="number" min="0" max="199992.48" step="0.01" value="100000" required>
+            <span class="hint">В условных единицах</span>
+          </div>
+        </div>
+
+        <p class="error" id="form-error" role="alert"></p>
+        <div class="form-footer">
+          <p class="privacy-note">Прогноз основан на данных модели и не гарантирует фактическое поведение клиента.</p>
+          <button class="submit" id="submit-button" type="submit">Рассчитать вероятность <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+
+      <aside class="side" aria-label="Результат прогноза">
+        <section class="card result-card" id="result-card" aria-live="polite">
+          <div class="result-top">
+            <span class="result-label">Результат прогноза</span>
+            <span class="result-icon" aria-hidden="true">↗</span>
+          </div>
+          <div class="placeholder" id="placeholder">
+            <span class="placeholder-symbol" aria-hidden="true">◌</span>
+            <p>Заполните форму, чтобы увидеть вероятность оттока</p>
+          </div>
+          <div class="result-content" id="result-content">
+            <div class="probability"><span id="probability">—</span><span>%</span></div>
+            <div class="meter" role="meter" aria-label="Вероятность оттока" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="meter-fill" id="meter-fill"></div>
+            </div>
+            <p class="result-status" id="result-status"></p>
+            <p class="result-detail" id="result-detail"></p>
+          </div>
+        </section>
+        <section class="card note-card">
+          <div class="note-heading"><span aria-hidden="true">✳</span> Как читать результат</div>
+          <p>Вероятность — оценка модели от 0 до 100%. Классификация формируется при пороге 50%.</p>
+        </section>
+        <footer>Прогноз для ознакомительных целей. Не используйте его как единственное основание для принятия решений.</footer>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const form = document.querySelector("#prediction-form");
+    const submitButton = document.querySelector("#submit-button");
+    const errorBox = document.querySelector("#form-error");
+    const resultCard = document.querySelector("#result-card");
+    const placeholder = document.querySelector("#placeholder");
+    const resultContent = document.querySelector("#result-content");
+    const percentOutput = document.querySelector("#probability");
+    const meter = document.querySelector(".meter");
+    const meterFill = document.querySelector("#meter-fill");
+    const statusOutput = document.querySelector("#result-status");
+    const detailOutput = document.querySelector("#result-detail");
+
+    form.addEventListener("reset", () => {
+      errorBox.style.display = "none";
+      resultCard.classList.remove("high");
+      resultContent.style.display = "none";
+      placeholder.style.display = "grid";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      errorBox.style.display = "none";
+      submitButton.disabled = true;
+      submitButton.textContent = "Рассчитываем…";
+
+      const payload = Object.fromEntries(new FormData(form));
+      for (const [key, value] of Object.entries(payload)) {
+        if (key !== "Geography" && key !== "Gender") payload[key] = Number(value);
+      }
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          const message = typeof result.detail === "string" ? result.detail : "Не удалось рассчитать прогноз. Проверьте введённые данные.";
+          throw new Error(message);
+        }
+
+        const percent = result.probability_churn * 100;
+        const isHigh = Boolean(result.prediction);
+        percentOutput.textContent = percent.toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+        meter.setAttribute("aria-valuenow", String(Math.round(percent)));
+        meterFill.style.width = `${percent}%`;
+        statusOutput.textContent = isHigh ? "Высокий риск оттока" : "Низкий риск оттока";
+        detailOutput.textContent = isHigh
+          ? `Модель прогнозирует уход клиента (порог классификации — ${Math.round(result.threshold_used * 100)}%).`
+          : `Модель не прогнозирует уход клиента (порог классификации — ${Math.round(result.threshold_used * 100)}%).`;
+        placeholder.style.display = "none";
+        resultContent.style.display = "block";
+        resultCard.classList.toggle("high", isHigh);
+      } catch (error) {
+        errorBox.textContent = error instanceof Error ? error.message : "Произошла ошибка при расчёте прогноза.";
+        errorBox.style.display = "block";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Рассчитать вероятность <span aria-hidden="true">→</span>';
+      }
+    });
+  </script>
+</body>
+</html>
