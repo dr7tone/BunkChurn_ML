@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 
 import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 model = None
@@ -24,6 +26,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Bank Churn Service", lifespan=lifespan)
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return Path(__file__).with_name("index.html").read_text(encoding="utf-8")
 
 
 class ChurnRequest(BaseModel):
